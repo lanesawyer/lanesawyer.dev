@@ -22,7 +22,7 @@
     "@aws-sdk/s3-request-presigner": "3.1149.0",
     "@libsql/kysely-libsql": "0.4.1",
     "astro": "7.3.8",
-    "emdash": "1.2.0",
+    "emdash": "1.8.0",
     "parse5": "8.0.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"

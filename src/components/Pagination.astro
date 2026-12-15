@@ -1,0 +1,63 @@
+---
+interface Props {
+	basePath: string;
+	page: number;
+	hasMore?: boolean;
+}
+
+const { basePath, page, hasMore } = Astro.props;
+const href = (n: number) => (n <= 1 ? basePath : `${basePath}?page=${n}`);
+---
+
+{
+	(page > 1 || hasMore) && (
+		<nav class="pagination" aria-label="Pagination">
+			{page > 1 && (
+				<a href={href(page - 1)} rel="prev" class="pagination-link">
+					<span aria-hidden="true">←</span> Newer
+				</a>
+			)}
+			{hasMore && (
+				<a href={href(page + 1)} rel="next" class="pagination-link pagination-next">
+					Older <span aria-hidden="true">→</span>
+				</a>
+			)}
+		</nav>
+	)
+}
+
+<style>
+	.pagination {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--spacing-4);
+		margin-top: var(--spacing-12);
+		padding-top: var(--spacing-8);
+		border-top: 1px solid var(--color-border-subtle);
+	}
+
+	.pagination-link {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--spacing-2);
+		padding: var(--spacing-2) var(--spacing-4);
+		font-size: var(--font-size-sm);
+		font-weight: 500;
+		color: var(--color-text-secondary);
+		text-decoration: none;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		transition:
+			color var(--transition-fast),
+			border-color var(--transition-fast);
+	}
+
+	.pagination-link:hover {
+		color: var(--color-brand);
+		border-color: var(--color-brand);
+	}
+
+	.pagination-next {
+		margin-left: auto;
+	}
+</style>

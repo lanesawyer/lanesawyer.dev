@@ -7,6 +7,7 @@ import {
 } from "emdash";
 import Base from "../../layouts/Base.astro";
 import PostCard from "../../components/PostCard.astro";
+import Pagination from "../../components/Pagination.astro";
 import { getReadingTime } from "../../utils/reading-time";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -19,16 +20,17 @@ if (!term) {
 	return Astro.redirect("/404");
 }
 
-const cursor = Astro.url.searchParams.get("cursor") || undefined;
+const PER_PAGE = 20;
+const page = Math.max(1, Number.parseInt(Astro.url.searchParams.get("page") ?? "1", 10) || 1);
 const {
 	entries: posts,
 	cacheHint,
-	nextCursor,
+	hasMore,
 } = await getEmDashCollection("posts", {
 	where: { tag: term.slug },
 	orderBy: { published_at: "desc" },
-	limit: 20,
-	cursor,
+	limit: PER_PAGE,
+	offset: (page - 1) * PER_PAGE,
 });
 
 if (Astro.cache?.enabled) {
@@ -79,18 +81,7 @@ const filteredPosts = posts.map((post) => ({
 				</div>
 			)
 		}
-		<nav class="pagination" aria-label="Pagination">
-			{cursor && <a href={`/tag/${term.slug}`}>First page</a>}
-			{
-				nextCursor && (
-					<a
-						href={`/tag/${term.slug}?cursor=${encodeURIComponent(nextCursor)}`}
-					>
-						Next page
-					</a>
-				)
-			}
-		</nav>
+		<Pagination basePath={`/tag/${term.slug}`} page={page} hasMore={hasMore} />
 	</section>
 </Base>
 

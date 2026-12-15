@@ -2,6 +2,7 @@
 import { getEmDashCollection, getTermsForEntries } from "emdash";
 import Base from "../../../layouts/Base.astro";
 import PostCard from "../../../components/PostCard.astro";
+import Pagination from "../../../components/Pagination.astro";
 import { getReadingTime } from "../../../utils/reading-time";
 
 const year = Number(Astro.params.year);
@@ -34,18 +35,19 @@ const basePath = month
 	? `/archives/${year}/${Astro.params.month}`
 	: `/archives/${year}`;
 
-const cursor = Astro.url.searchParams.get("cursor") || undefined;
+const PER_PAGE = 20;
+const page = Math.max(1, Number.parseInt(Astro.url.searchParams.get("page") ?? "1", 10) || 1);
 const {
 	entries: posts,
 	cacheHint,
-	nextCursor,
+	hasMore,
 } = await getEmDashCollection("posts", {
 	where: {
 		published_at: { gte: start.toISOString(), lt: end.toISOString() },
 	},
 	orderBy: { published_at: "desc" },
-	limit: 20,
-	cursor,
+	limit: PER_PAGE,
+	offset: (page - 1) * PER_PAGE,
 });
 
 if (Astro.cache?.enabled) {
@@ -90,16 +92,7 @@ const filteredPosts = posts.map((post) => ({
 				</div>
 			)
 		}
-		<nav class="pagination" aria-label="Pagination">
-			{cursor && <a href={basePath}>First page</a>}
-			{
-				nextCursor && (
-					<a href={`${basePath}?cursor=${encodeURIComponent(nextCursor)}`}>
-						Next page
-					</a>
-				)
-			}
-		</nav>
+		<Pagination basePath={basePath} page={page} hasMore={hasMore} />
 	</section>
 </Base>
 

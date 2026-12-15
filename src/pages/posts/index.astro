@@ -1,22 +1,28 @@
 ---
 import { getEmDashCollection, getTermsForEntries } from "emdash";
 import Base from "../../layouts/Base.astro";
+import Pagination from "../../components/Pagination.astro";
 import { getReadingTime } from "../../utils/reading-time";
 
 // Sort in the database rather than in JS — lets the DB use its index on
 // published_at and avoids a full-table scan on the client.
-const cursor = Astro.url.searchParams.get("cursor") || undefined;
+const PER_PAGE = 20;
+const page = Math.max(1, Number.parseInt(Astro.url.searchParams.get("page") ?? "1", 10) || 1);
 const {
 	entries: posts,
 	cacheHint,
-	nextCursor,
+	hasMore,
 } = await getEmDashCollection("posts", {
 	orderBy: { published_at: "desc" },
-	limit: 20,
-	cursor,
+	limit: PER_PAGE,
+	offset: (page - 1) * PER_PAGE,
 });
 
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+// EmDash has no count API, so the total comes from an unbounded query.
+const { entries: allPosts } = await getEmDashCollection("posts");
+const totalPosts = allPosts.length;
 
 // Single batched query for tags across all posts, instead of one
 // getEntryTerms() call per post (which would be N round-trips).
@@ -46,8 +52,8 @@ const formatDate = (date: Date) =>
 		<header class="page-header">
 			<h1 class="page-title">All Posts</h1>
 			<p class="page-description">
-				{posts.length}{" "}
-				{posts.length === 1 ? "article" : "articles"}
+				{totalPosts}{" "}
+				{totalPosts === 1 ? "article" : "articles"}
 			</p>
 		</header>
 
@@ -112,16 +118,7 @@ const formatDate = (date: Date) =>
 				</div>
 			)
 		}
-		<nav class="pagination" aria-label="Pagination">
-			{cursor && <a href="/posts">First page</a>}
-			{
-				nextCursor && (
-					<a href={`/posts?cursor=${encodeURIComponent(nextCursor)}`}>
-						Next page
-					</a>
-				)
-			}
-		</nav>
+		<Pagination basePath="/posts" page={page} hasMore={hasMore} />
 	</div>
 </Base>
 

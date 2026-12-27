@@ -10,6 +10,11 @@ export default defineConfig({
 	adapter: node({
 		mode: "standalone",
 	}),
+	// Without this, Astro distrusts the Host header behind Fly's proxy and
+	// Astro.url falls back to http://localhost:8080.
+	security: {
+		allowedDomains: [{ hostname: "lanesawyer.dev", protocol: "https" }],
+	},
 	image: {
 		layout: "constrained",
 		responsiveStyles: true,
